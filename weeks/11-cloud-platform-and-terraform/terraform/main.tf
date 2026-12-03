@@ -11,12 +11,12 @@ terraform {
 
 # Use the service-account JSON key via GOOGLE_APPLICATION_CREDENTIALS (Part 2).
 provider "google" {
-  project = "dengtaxi"
+  project = "dengtaxi-515915"
 }
 
 resource "google_storage_bucket" "raw_taxi" {
   # TODO: use a globally unique name, e.g. YOUR_PROJECT_ID-taxi-raw.
-  name                        = "forooz-dengtaxi-taxi-raw"
+  name                        = "dengtaxi-515915-raw"
   location                    = "EU"
   storage_class               = "STANDARD"
   uniform_bucket_level_access = true
@@ -24,14 +24,7 @@ resource "google_storage_bucket" "raw_taxi" {
   force_destroy               = false
 }
 
-# Your turn: add a google_bigquery_dataset resource named taxi_analytics.
-# Use dataset_id = "taxi_analytics" and the same location as the bucket.
-# Read the documentation linked in Part 3 to write the resource block.
-# A dataset groups BigQuery tables and views; it is not a storage bucket.
-# The project is inherited from the Google provider above.
-# A dataset groups BigQuery tables and views; it is not a storage bucket.
-# The project is inherited from the Google provider above.
 resource "google_bigquery_dataset" "taxi_analytics" {
-  dataset_id = "taxi_analytics"
+  dataset_id = "dengtaxi_515915_analytics"
   location   = "EU"
 }
