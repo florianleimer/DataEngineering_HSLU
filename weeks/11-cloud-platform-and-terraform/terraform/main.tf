@@ -25,6 +25,6 @@ resource "google_storage_bucket" "raw_taxi" {
 }
 
 resource "google_bigquery_dataset" "taxi_analytics" {
-  dataset_id = "dengtaxi_515915_analytics"
+  dataset_id = "taxi_analytics"
   location   = "EU"
 }

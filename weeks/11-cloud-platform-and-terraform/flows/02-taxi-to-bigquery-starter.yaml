@@ -9,6 +9,7 @@ inputs:
   - id: project_id
     type: STRING
     description: Google Cloud project ID containing the bucket and dataset.
+    defaults: "dengtaxi-515915"
   - id: dataset
     type: STRING
     defaults: taxi_analytics
@@ -18,6 +19,7 @@ inputs:
   - id: bucket
     type: STRING
     description: Existing Cloud Storage bucket name, without gs:// or a path.
+    defaults: "dengtaxi-515915-raw"
   - id: year
     type: STRING
     defaults: "2024"
@@ -42,16 +44,16 @@ tasks:
   # from is a LIST of Cloud Storage URIs; use the upload task's uri output.
   # destinationTable must include project, dataset and a month-specific table.
   # Choose the write disposition that replaces that month's table on reruns.
-  # - id: load_bigquery
-  #   type: io.kestra.plugin.gcp.bigquery.LoadFromGcs
-  #   projectId: "{{ inputs.project_id }}"
-  #   location: "{{ inputs.location }}"
-  #   from:
-  #     - "TODO: reference the upload output URI"
-  #   destinationTable: "TODO: project.dataset.yellow_trips_YEAR_MONTH"
-  #   format: PARQUET
-  #   createDisposition: CREATE_IF_NEEDED
-  #   writeDisposition: "TODO: choose the rerun behaviour"
+  - id: load_bigquery
+    type: io.kestra.plugin.gcp.bigquery.LoadFromGcs
+    projectId: "{{ inputs.project_id }}"
+    location: "{{ inputs.location }}"
+    from:
+      - "{{ outputs.upload_to_gcs.uri }}"
+    destinationTable: "{{ inputs.project_id }}.{{ inputs.dataset }}.yellow_trips_{{ inputs.year }}_{{ inputs.month }}"
+    format: PARQUET
+    createDisposition: CREATE_IF_NEEDED
+    writeDisposition: WRITE_TRUNCATE
 
 # Uses the same mounted pipeline JSON key and Compose setup as Part 5.
 # Run manually; no schedule is added in this exercise.
