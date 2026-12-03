@@ -55,5 +55,29 @@ tasks:
     createDisposition: CREATE_IF_NEEDED
     writeDisposition: WRITE_TRUNCATE
 
+  - id: merge_trips
+    type: io.kestra.plugin.gcp.bigquery.Query
+    projectId: "{{ inputs.project_id }}"
+    location: "{{ inputs.location }}"
+    sql: |
+      -- Prepare distinct rows and their content hashes for this month.
+      CREATE TEMP TABLE incoming_trips AS
+      SELECT DISTINCT
+        TO_HEX(SHA256(TO_JSON_STRING(t))) AS row_hash,
+        DATE('{{ inputs.year }}-{{ inputs.month }}-01') AS source_month,
+        t.*
+      FROM `{{ inputs.project_id }}.{{ inputs.dataset }}.yellow_trips_{{ inputs.year }}_{{ inputs.month }}` AS t;
+
+      -- Create the shared table on the first run, with the same columns.
+      CREATE TABLE IF NOT EXISTS `{{ inputs.project_id }}.{{ inputs.dataset }}.yellow_trips` AS
+      SELECT * FROM incoming_trips WHERE FALSE;
+
+      -- Add only rows whose hash is not already in the shared table.
+      MERGE `{{ inputs.project_id }}.{{ inputs.dataset }}.yellow_trips` AS target
+      USING incoming_trips AS source
+      ON target.row_hash = source.row_hash
+      WHEN NOT MATCHED THEN
+        INSERT ROW;
+
 # Uses the same mounted pipeline JSON key and Compose setup as Part 5.
 # Run manually; no schedule is added in this exercise.
