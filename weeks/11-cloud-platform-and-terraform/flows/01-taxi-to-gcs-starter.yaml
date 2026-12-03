@@ -9,6 +9,7 @@ inputs:
   - id: bucket
     type: STRING
     description: Existing Cloud Storage bucket name, without gs:// or a path.
+    defaults: "dengtaxi-515915-raw"
   - id: year
     type: STRING
     defaults: "2024"
@@ -25,10 +26,10 @@ tasks:
   # Your turn: uncomment the four lines below and replace both TODO strings.
   # from: use the internal-storage URI produced by download_taxi.
   # to: build gs://BUCKET/raw/yellow_tripdata_YEAR-MONTH.parquet from the inputs.
-  # - id: upload_to_gcs
-  #   type: io.kestra.plugin.gcp.gcs.Upload
-  #   from: "TODO: reference the downloaded file"
-  #   to: "TODO: build the Cloud Storage URI"
+  - id: upload_to_gcs
+    type: io.kestra.plugin.gcp.gcs.Upload
+    from: "{{ outputs.download_taxi.uri }}"
+    to: "gs://{{ inputs.bucket }}/raw/yellow_tripdata_{{ inputs.year }}-{{ inputs.month }}.parquet"
 
 # No trigger: run manually for this exercise.
 # Authentication comes from the JSON key mounted in the Kestra container.
